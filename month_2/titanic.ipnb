@@ -1,1 +1,135 @@
+# Titanic Survival Prediction
+
+## Skybrisk Internship – Month 2
+
+This project aims to build a simple predictive model using the Titanic dataset. The model predicts whether a passenger survived based on selected passenger and travel-related features.
+
+## 1. Import Required Libraries
+
+The required Python libraries are imported for data manipulation, model building, and model evaluation.
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+
+## 2. Load and Explore the Dataset
+
+The Titanic dataset is loaded into a Pandas DataFrame. Initial exploration is performed to understand the dataset structure, features, data types, and missing values.
+
+df = pd.read_csv("Titanic-Dataset.csv")
+
+df.head()
+
+print("Dataset shape:", df.shape)
+print("Column names:")
+print(df.columns)
+
+df.info()
+
+df.describe()
+
+df.isnull().sum()
+
+## 3. Data Preprocessing
+
+The dataset contains missing values in the Age, Cabin, and Embarked columns. Missing Age values are replaced with the median age, while missing Embarked values are replaced with the most frequent value.
+
+The Cabin column is removed because it contains a large number of missing values. Categorical variables such as Sex and Embarked are converted into numerical features using one-hot encoding.
+
+# Fill missing Age values with the median
+df["Age"] = df["Age"].fillna(df["Age"].median())
+
+# Fill missing Embarked values with the most frequent value
+df["Embarked"] = df["Embarked"].fillna(df["Embarked"].mode()[0])
+
+# Drop Cabin because it has too many missing values
+df = df.drop("Cabin", axis=1)
+
+# Check missing values again
+df.isnull().sum()
+
+## 4. Feature and Target Selection
+
+The target variable is `Survived`, which represents whether a passenger survived.
+
+The selected input features are `Pclass`, `Sex`, `Age`, `SibSp`, `Parch`, `Fare`, and `Embarked`.
+
+X = df[["Pclass", "Sex", "Age", "SibSp", "Parch", "Fare", "Embarked"]]
+y = df["Survived"]
+
+# One-hot encode categorical features
+X = pd.get_dummies(X, columns=["Sex", "Embarked"], drop_first=True)
+
+X.head()
+
+X.info()
+
+## 5. Train-Test Split
+
+The dataset is divided into training and testing sets. 80% of the data is used for training the model and 20% is used for testing its performance.
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("Training features:", X_train.shape)
+print("Testing features:", X_test.shape)
+print("Training target:", y_train.shape)
+print("Testing target:", y_test.shape)
+
+## 6. Model Training
+
+Logistic Regression is used as the predictive model because the target variable, `Survived`, has two possible outcomes: 0 (did not survive) and 1 (survived).
+
+model = LogisticRegression(max_iter=1000)
+
+model.fit(X_train, y_train)
+
+## 7. Predictions
+
+The trained model is used to predict survival outcomes for the test dataset.
+
+y_pred = model.predict(X_test)
+
+print(y_pred[:10])
+
+## 8. Model Evaluation
+
+The trained model is evaluated using accuracy, precision, recall, and F1-score. A confusion matrix is also used to examine the correct and incorrect predictions.
+
+accuracy = accuracy_score(y_test, y_pred)
+
+print("Accuracy:", accuracy)
+print("Accuracy (%):", accuracy * 100)
+
+print(classification_report(y_test, y_pred))
+
+cm = confusion_matrix(y_test, y_pred)
+
+print(cm)
+
+## 9. Model Performance
+
+The Logistic Regression model achieved an accuracy of **81.01%** on the test dataset.
+
+The model achieved an F1-score of **0.84** for passengers who did not survive and **0.76** for passengers who survived.
+
+The confusion matrix shows that 90 passengers who did not survive and 55 passengers who survived were correctly classified.
+
+## 10. Observations
+
+- The model achieved an overall accuracy of 81.01%.
+- The model performed slightly better in identifying passengers who did not survive.
+- The recall for the survived class was 0.74, indicating that some passengers who actually survived were incorrectly predicted as not surviving.
+- The selected passenger and travel-related features provide useful information for predicting survival.
+
+## 11. Conclusion
+
+A Logistic Regression model was successfully developed using the Titanic dataset. The data was explored, missing values were handled, categorical features were encoded, and the dataset was divided into training and testing sets.
+
+The model achieved an accuracy of 81.01% on the test dataset. Overall, the model provided a reasonable prediction of passenger survival and demonstrated the basic predictive modeling workflow using Scikit-learn.
 
